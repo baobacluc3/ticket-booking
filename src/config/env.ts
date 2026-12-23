@@ -1,6 +1,14 @@
 import 'reflect-metadata';
 import { plainToInstance } from 'class-transformer';
-import { IsIn, IsInt, IsUrl, Max, Min, validateSync } from 'class-validator';
+import {
+  IsIn,
+  IsInt,
+  IsUrl,
+  Max,
+  Min,
+  ValidateIf,
+  validateSync,
+} from 'class-validator';
 
 export class Env {
   @IsIn(['development', 'test', 'production'])
@@ -14,8 +22,12 @@ export class Env {
   @IsUrl({ protocols: ['postgres', 'postgresql'], require_tld: false })
   DATABASE_URL!: string;
 
+  /** Không bắt buộc khi dev/test để máy không có Docker vẫn chạy được. */
+  @ValidateIf(
+    (env: Env) => env.NODE_ENV === 'production' || env.REDIS_URL !== undefined,
+  )
   @IsUrl({ protocols: ['redis', 'rediss'], require_tld: false })
-  REDIS_URL!: string;
+  REDIS_URL?: string;
 }
 
 /** Thiếu hoặc sai biến môi trường thì app dừng ngay lúc khởi động. */

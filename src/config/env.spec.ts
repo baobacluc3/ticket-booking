@@ -20,6 +20,14 @@ describe('validateEnv', () => {
     );
   });
 
+  it('chỉ bắt buộc REDIS_URL trên production', () => {
+    const { DATABASE_URL } = valid;
+    expect(validateEnv({ DATABASE_URL }).REDIS_URL).toBeUndefined();
+    expect(() => validateEnv({ DATABASE_URL, NODE_ENV: 'production' })).toThrow(
+      /REDIS_URL/,
+    );
+  });
+
   it('không để lộ giá trị trong thông báo lỗi', () => {
     const url = 'mysql://user:secret@localhost/db';
     let message = '';

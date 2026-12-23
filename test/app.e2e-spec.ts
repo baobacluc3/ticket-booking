@@ -24,13 +24,16 @@ describe('App (e2e)', () => {
 
   afterAll(() => app.close());
 
-  it('GET /health kiểm tra Postgres và Redis', async () => {
+  it('GET /health kiểm tra Postgres, và Redis nếu có cấu hình', async () => {
     const response = await request(app.getHttpServer())
       .get('/health')
       .expect(200);
     expect(response.body).toMatchObject({
       status: 'ok',
-      details: { postgres: { status: 'up' }, redis: { status: 'up' } },
+      details: {
+        postgres: { status: 'up' },
+        ...(process.env.REDIS_URL && { redis: { status: 'up' } }),
+      },
     });
   });
 

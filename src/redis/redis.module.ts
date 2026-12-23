@@ -12,10 +12,15 @@ export const REDIS = Symbol('REDIS');
     {
       provide: REDIS,
       inject: [ConfigService],
-      useFactory: (config: ConfigService<Env, true>) => {
+      useFactory: (config: ConfigService<Env, true>): Redis | null => {
         const logger = new Logger('Redis');
+        const url = config.get('REDIS_URL', { infer: true });
+        if (!url) {
+          logger.warn('Không có REDIS_URL, app chạy không cần Redis');
+          return null;
+        }
         // Redis chết thì lệnh báo lỗi sớm thay vì treo request.
-        const redis = new Redis(config.get('REDIS_URL', { infer: true }), {
+        const redis = new Redis(url, {
           maxRetriesPerRequest: 1,
           connectTimeout: 2000,
         });
@@ -28,9 +33,9 @@ export const REDIS = Symbol('REDIS');
   exports: [REDIS],
 })
 export class RedisModule implements OnApplicationShutdown {
-  constructor(@Inject(REDIS) private readonly redis: Redis) {}
+  constructor(@Inject(REDIS) private readonly redis: Redis | null) {}
 
   onApplicationShutdown() {
-    this.redis.disconnect();
+    this.redis?.disconnect();
   }
 }

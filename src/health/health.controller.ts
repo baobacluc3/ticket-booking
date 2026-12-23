@@ -14,23 +14,24 @@ export class HealthController {
     private readonly health: HealthCheckService,
     private readonly database: TypeOrmHealthIndicator,
     private readonly indicators: HealthIndicatorService,
-    @Inject(REDIS) private readonly redis: Redis,
+    @Inject(REDIS) private readonly redis: Redis | null,
   ) {}
 
-  /** 200 khi cả Postgres và Redis trả lời, ngược lại 503. */
+  /** 200 khi Postgres và Redis (nếu có cấu hình) trả lời, ngược lại 503. */
   @Get()
   @HealthCheck()
   check() {
+    const { redis } = this;
     return this.health.check([
       () => this.database.pingCheck('postgres', { timeout: 2000 }),
-      () => this.pingRedis(),
+      ...(redis ? [() => this.pingRedis(redis)] : []),
     ]);
   }
 
-  private async pingRedis() {
+  private async pingRedis(redis: Redis) {
     const indicator = this.indicators.check('redis');
     try {
-      await this.redis.ping();
+      await redis.ping();
       return indicator.up();
     } catch {
       return indicator.down();
