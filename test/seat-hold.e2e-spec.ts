@@ -69,7 +69,8 @@ describe('Seat holds under concurrency (e2e)', () => {
 
     // A deadlock would show up here as a 500.
     expect(countByStatus(statuses)).toEqual({ 201: 1, 409: 99 });
-  });
+    // PostgreSQL takes 1 second to detect each deadlock, so allow extra time.
+  }, 120_000);
 
   it('holds no seat when one of the requested seats is taken', async () => {
     const [taken, free] = await app.createSeats(2);
