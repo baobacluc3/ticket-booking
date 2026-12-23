@@ -1,10 +1,26 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { validateEnv } from './config/env';
+import type { Env } from './config/env';
+import { databaseOptions } from './database/database-options';
+import { HealthModule } from './health/health.module';
+import { BookingsModule } from './modules/bookings/bookings.module';
+import { EventsModule } from './modules/events/events.module';
+import { RedisModule } from './redis/redis.module';
 
 @Module({
-  imports: [],
-  controllers: [AppController],
-  providers: [AppService],
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
+    TypeOrmModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<Env, true>) =>
+        databaseOptions(config.get('DATABASE_URL', { infer: true })),
+    }),
+    RedisModule,
+    HealthModule,
+    EventsModule,
+    BookingsModule,
+  ],
 })
 export class AppModule {}
