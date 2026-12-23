@@ -1,29 +1,20 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
-import request from 'supertest';
-import { App } from 'supertest/types';
-import { AppModule } from './../src/app.module';
+import { TestApp } from './test-app';
 
 describe('AppController (e2e)', () => {
-  let app: INestApplication<App>;
+  let app: TestApp;
 
-  beforeEach(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
+  beforeAll(async () => {
+    app = await TestApp.start();
+  }, 120_000);
 
-    app = moduleFixture.createNestApplication();
-    await app.init();
+  afterAll(async () => {
+    await app?.stop();
   });
 
-  it('/ (GET)', () => {
-    return request(app.getHttpServer())
-      .get('/')
-      .expect(200)
-      .expect('Hello World!');
-  });
+  it('/ (GET)', async () => {
+    const response = await fetch(app.url);
 
-  afterEach(async () => {
-    await app.close();
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe('Hello World!');
   });
 });
