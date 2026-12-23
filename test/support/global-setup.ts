@@ -1,21 +1,20 @@
 import 'reflect-metadata';
-import { existsSync } from 'node:fs';
 import { DataSource } from 'typeorm';
 import { databaseOptions } from '../../src/database/database-options';
 import { assertTestDatabase } from './test-database-url';
 
 /**
- * Có TEST_DATABASE_URL thì dùng PostgreSQL cài sẵn trên máy (không cần Docker).
- * Không có thì bật Postgres và Redis riêng bằng Testcontainers.
+ * scripts/with-db.mjs đặt sẵn TEST_DATABASE_URL, test chạy trên Postgres đó.
+ * Không có biến này (CI) thì bật Postgres và Redis riêng bằng Testcontainers.
  */
 export default async function globalSetup() {
-  if (existsSync('.env')) process.loadEnvFile('.env');
   process.env.NODE_ENV = 'test';
 
   const localUrl = process.env.TEST_DATABASE_URL;
   if (localUrl) {
     assertTestDatabase(localUrl);
     process.env.DATABASE_URL = localUrl;
+    delete process.env.REDIS_URL;
   } else {
     await startContainers();
   }

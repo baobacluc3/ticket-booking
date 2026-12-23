@@ -4,57 +4,34 @@ API đặt vé sự kiện có chọn ghế. NestJS 11, PostgreSQL, TypeORM, Red
 
 ## Chạy
 
-Chạy toàn bộ bằng Docker:
+Chỉ cần [Node.js 22](https://nodejs.org). Không cần Docker, không cần cài PostgreSQL.
 
 ```bash
-docker compose up --build
+npm run dev
 ```
 
-Hoặc chạy app trên máy khi đang phát triển (cần Node 22 và Docker):
-
-```bash
-npm install
-cp .env.example .env
-npm run db:up
-npm run migration:run
-npm run seed
-npm run start:dev
-```
-
-### Máy không có Docker
-
-Cần Node 22 và PostgreSQL 13 trở lên (cài từ https://www.postgresql.org/download/). Không cần Redis.
-
-```bash
-npm install
-cp .env.no-docker.example .env
-# Mở .env, thay YOUR_PASSWORD bằng mật khẩu Postgres của máy
-npm run db:create
-npm run migration:run
-npm run seed
-npm run start:dev
-```
-
-Test và bài tập dùng database `ticket_booking_test` và **xóa sạch nó mỗi lần chạy**.
-
-Hiện chưa tính năng nào cần Redis. Khi làm tới BullMQ và cache, máy này sẽ cần một Redis, ví dụ Memurai trên Windows hoặc Redis cloud, rồi thêm `REDIS_URL` vào `.env`.
-
-### Địa chỉ
+Lệnh này tự cài package, tạo `.env`, bật PostgreSQL đi kèm, chạy migration, thêm dữ liệu demo rồi chạy app.
 
 - Swagger: http://localhost:3000/docs
 - Health: http://localhost:3000/health
 
-Hai cách dùng chung cổng 3000, nên dừng container `api` (`docker compose stop api`) trước khi chạy `start:dev`.
+PostgreSQL chạy nền ở cổng 5433, dữ liệu nằm trong `.data/`. Nếu cổng đó đã có Postgres (ví dụ từ Docker Compose) thì app dùng luôn cái đó.
 
 ## Lệnh thường dùng
 
 | Lệnh | Việc |
 |---|---|
-| `npm test` | Unit test |
-| `npm run test:e2e` | E2E với Postgres thật: Docker, hoặc Postgres trên máy nếu có `TEST_DATABASE_URL` |
+| `npm run dev` | Chuẩn bị mọi thứ và chạy app |
+| `npm run db:stop` | Tắt PostgreSQL đi kèm |
 | `npm run exercise:hold` | Kiểm tra bài tập giữ ghế |
+| `npm test` | Unit test |
+| `npm run test:e2e` | E2E, tự bật PostgreSQL |
+| `npm run test:e2e:docker` | E2E với Postgres và Redis bằng Testcontainers (CI dùng lệnh này) |
 | `npm run lint:check` | Lint, không tự sửa |
 | `npm run migration:generate -- src/database/migrations/Ten` | Tạo migration từ thay đổi của entity |
+| `docker compose up --build` | Chạy bản production bằng Docker |
+
+E2E và bài tập dùng database `ticket_booking_test` và xóa sạch nó mỗi lần chạy.
 
 Sau khi tạo migration, thêm class của nó vào `src/database/migrations/index.ts`.
 
